@@ -1533,7 +1533,7 @@ impl App {
                         open_web(&p.url);
                     }
                 } else if let Some(b) = branch {
-                    if let Some(p) = self.pulls.iter().find(|p| p.branch == b.name) {
+                    if let Some(p) = self.pulls.iter().find(|p| p.is_for(&b)) {
                         return open_web(&p.url);
                     }
                     let Some(web) = self.repo.web(&b.remote.clone().unwrap_or_else(|| self.remote_of(&b.name))) else { return self.no("There is no web page for this remote") };
@@ -1811,7 +1811,7 @@ impl App {
             }
             (Some(Ctx::Pull), Some(Side::Pull(i))) => {
                 let p = self.pulls[i].clone();
-                match self.refs.remote.iter().chain(&self.refs.local).find(|b| b.name == p.branch).cloned() {
+                match self.refs.remote.iter().chain(&self.refs.local).find(|b| p.is_for(b)).cloned() {
                     Some(b) if b.here => self.go_commit(b.id),
                     Some(b) => {
                         let steps = self.get_steps(&b);

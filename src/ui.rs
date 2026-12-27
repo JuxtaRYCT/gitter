@@ -440,7 +440,7 @@ fn side(p: &mut Pen, r: Rect, cursor: &mut Option<(u16, u16)>) {
                 let x = put(p.b, x + 1, y, end, &format!("{icon} "), fg(color));
                 let name = if b.head { fg(t.accent).add_modifier(Modifier::BOLD) } else if !b.here || b.stale { fg(t.dim) } else { fg(t.text) };
                 let x = put(p.b, x, y, stop - 1, &b.name, name);
-                if let Some(pull) = a.pulls.iter().find(|q| q.branch == b.name).filter(|_| x + 6 < stop) {
+                if let Some(pull) = a.pulls.iter().find(|q| q.is_for(b)).filter(|_| x + 6 < stop) {
                     put(p.b, x + 1, y, stop - 1, &format!("#{}", pull.number), fg(if pull.draft { t.dim } else { t.green }));
                 }
             }
@@ -1101,7 +1101,7 @@ fn table(p: &mut Pen, r: Rect, cursor: &mut Option<(u16, u16)>) {
         let style = if b.head { fg(t.accent).add_modifier(Modifier::BOLD) } else if b.here { fg(t.text) } else { fg(t.dim) };
         let at = put(p.b, at, y, x + name, &b.refname(), style);
         let mut at = at.max(x + name) + 1;
-        if let Some(q) = a.pulls.iter().find(|q| q.branch == b.name) {
+        if let Some(q) = a.pulls.iter().find(|q| q.is_for(b)) {
             at = p.pill(at, y, e, &format!("#{}", q.number), t.green, t.raised) + 1;
         }
         put(p.b, at, y, e.saturating_sub(1), if b.here { &b.subject } else { "not downloaded yet" }, fg(if b.here { t.soft } else { t.faint }));

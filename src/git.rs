@@ -74,6 +74,13 @@ pub struct Pull {
     pub author: String,
     pub url: String,
     pub draft: bool,
+    /// From somebody's copy of the project: its branch only has the same name as one of yours.
+    pub fork: bool,
+}
+impl Pull {
+    pub fn is_for(&self, b: &Branch) -> bool {
+        !self.fork && self.branch == b.name
+    }
 }
 
 #[derive(Clone, Default)]
@@ -434,14 +441,14 @@ impl Repo {
 
     /// Open pull requests, if the GitHub tool `gh` is there and signed in.
     pub fn pulls(&self) -> Vec<Pull> {
-        let query = ".[] | [.number, .title, .headRefName, .author.login, .url, .isDraft] | map(tostring | gsub(\"[\\u001f\\n]\"; \" \")) | join(\"\\u001f\")";
-        let out = Command::new("gh").current_dir(&self.root).args(["pr", "list", "--limit", "60", "--json", "number,title,headRefName,author,url,isDraft", "--jq", query]).env("GH_PROMPT_DISABLED", "1").stdin(Stdio::null()).output();
+        let query = ".[] | [.number, .title, .headRefName, .author.login, .url, .isDraft, .isCrossRepository] | map(tostring | gsub(\"[\\u001f\\n]\"; \" \")) | join(\"\\u001f\")";
+        let out = Command::new("gh").current_dir(&self.root).args(["pr", "list", "--limit", "60", "--json", "number,title,headRefName,author,url,isDraft,isCrossRepository", "--jq", query]).env("GH_PROMPT_DISABLED", "1").stdin(Stdio::null()).output();
         let Ok(out) = out else { return vec![] };
         text(&out.stdout)
             .lines()
             .filter_map(|l| {
                 let f: Vec<&str> = l.split(SEP).collect();
-                (f.len() == 6).then(|| Pull { number: f[0].parse().unwrap_or(0), title: f[1].into(), branch: f[2].into(), author: f[3].into(), url: f[4].into(), draft: f[5] == "true" })
+                (f.len() == 7).then(|| Pull { number: f[0].parse().unwrap_or(0), title: f[1].into(), branch: f[2].into(), author: f[3].into(), url: f[4].into(), draft: f[5] == "true", fork: f[6] == "true" })
             })
             .collect()
     }
