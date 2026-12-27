@@ -1,0 +1,29 @@
+[package]
+name = "gitter-tui"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Git in the terminal, drawn: every branch, also the ones your clone does not have, history as a graph, blame, commits, rebases and an undo key"
+license = "MIT"
+repository = "https://github.com/JuxtaRYCT/gitter"
+exclude = ["/docs", "/.github"]
+readme = "README.md"
+keywords = ["git", "tui", "branches", "graph", "blame"]
+categories = ["command-line-utilities", "development-tools"]
+
+[[bin]]
+name = "gitter"
+path = "src/main.rs"
+
+[dependencies]
+ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }
+crossterm = "0.29"
+notify = { version = "9", default-features = false, features = ["macos_fsevent"] }
+unicode-width = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
